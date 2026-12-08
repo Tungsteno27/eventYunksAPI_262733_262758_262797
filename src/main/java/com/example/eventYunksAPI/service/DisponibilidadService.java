@@ -16,7 +16,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.text.Normalizer;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.Comparator;
@@ -43,15 +42,13 @@ public class DisponibilidadService {
     }
 
     /**
-     * Busca el boleto que corresponde a una zona. No hay relación directa en el modelo, así que se empareja
-     * el nombre de la zona con el tipo del boleto (sin importar mayúsculas, acentos ni espacios sobrantes).
-     * Si hubiera dos boletos con el mismo tipo se usa siempre el de menor id, para que el resultado sea estable.
-     * @return el boleto de la zona, o null si el evento no tiene un boleto con ese tipo
+     * Busca el boleto que corresponde a una zona por la llave foránea boletos.zona_id.
+     * Si hubiera dos boletos ligados a la misma zona se usa siempre el de menor id, para que el resultado sea estable.
+     * @return el boleto de la zona, o null si el evento no tiene un boleto ligado a ella
      */
     public Boleto boletoDeZona(Collection<Boleto> boletos, Zona zona) {
-        String nombreZona = normalizar(zona.getNombre());
         return boletos.stream()
-                .filter(b -> b.getTipo() != null && normalizar(b.getTipo()).equals(nombreZona))
+                .filter(b -> b.getZona() != null && b.getZona().getId().equals(zona.getId()))
                 .min(Comparator.comparing(Boleto::getId, Comparator.nullsLast(Comparator.naturalOrder())))
                 .orElse(null);
     }
@@ -106,9 +103,5 @@ public class DisponibilidadService {
                             : EstadoAsiento.APARTADO);
         }
         return estados;
-    }
-
-    private String normalizar(String texto) {
-        return Normalizer.normalize(texto.trim(), Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase();
     }
 }

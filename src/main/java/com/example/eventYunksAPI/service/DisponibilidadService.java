@@ -1,5 +1,6 @@
 package com.example.eventYunksAPI.service;
 
+import com.example.eventYunksAPI.model.Asiento;
 import com.example.eventYunksAPI.model.Boleto;
 import com.example.eventYunksAPI.model.Compra;
 import com.example.eventYunksAPI.model.Ticket;
@@ -20,8 +21,10 @@ import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @Service
 public class DisponibilidadService {
@@ -78,6 +81,31 @@ public class DisponibilidadService {
         }
         long ocupados = ticketRepository.contarOcupadosPorBoleto(boleto.getId(), EstadoTicket.CANCELADO, ESTADOS_QUE_OCUPAN);
         return (int) Math.max(0, boleto.getCantidadTotal() - ocupados);
+    }
+
+    /**
+     * Asientos de la zona que no salen a la venta porque el boleto tiene menos cupo que asientos
+     * (ej. 70 asientos y 50 boletos = 20 reservados). Se toman de atrás hacia adelante (últimas filas)
+     * y nunca se eligen asientos que ya tengan un ticket.
+     * @param ocupados ids de los asientos que ya están apartados o vendidos en el evento
+     * @return los ids de los asientos reservados; vacío si no sobran asientos o el boleto no tiene cupo definido
+     */
+    public Set<Long> asientosReservados(Zona zona, Boleto boleto, Set<Long> ocupados) {
+        Set<Long> reservados = new HashSet<>();
+        if (boleto == null || boleto.getCantidadTotal() == null) {
+            return reservados;
+        }
+        int sobrantes = zona.getAsientos().size() - boleto.getCantidadTotal();
+        List<Asiento> enOrden = zona.getAsientosPorFila().values().stream()
+                .flatMap(List::stream)
+                .toList();
+        for (int i = enOrden.size() - 1; i >= 0 && reservados.size() < sobrantes; i--) {
+            Long id = enOrden.get(i).getId();
+            if (!ocupados.contains(id)) {
+                reservados.add(id);
+            }
+        }
+        return reservados;
     }
 
     @Transactional

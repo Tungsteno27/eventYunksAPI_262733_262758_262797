@@ -211,6 +211,9 @@ public class CompraService {
             if (ocupados.containsKey(id)) {
                 throw new ConflictException("El asiento " + asiento.getFila() + "-" + asiento.getNumero() + " ya no está disponible");
             }
+            if (disponibilidadService.asientosReservados(asiento.getZona(), boleto, ocupados.keySet()).contains(id)) {
+                throw new ConflictException("El asiento " + asiento.getFila() + "-" + asiento.getNumero() + " no está a la venta");
+            }
             pedidosPorBoleto.merge(boleto.getId(), 1, Integer::sum);
             lineas.add(new Linea(asiento, boleto));
             total = total.add(boleto.getPrecio());

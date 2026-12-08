@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @Service
 public class EventoService {
@@ -177,6 +178,8 @@ public class EventoService {
             // Cupo que queda del boleto (null = sin límite). Si se agotó, los asientos libres de la zona no se pueden comprar
             Integer cupo = boleto == null ? null : disponibilidadService.cupoRestante(boleto);
             boolean agotado = cupo != null && cupo <= 0;
+            // Asientos que sobran respecto al cupo del boleto: se muestran como apartados
+            Set<Long> reservados = disponibilidadService.asientosReservados(zona, boleto, ocupados.keySet());
             int libres = 0;
             List<EventoDetalleResponse.FilaInfo> filas = new ArrayList<>();
             for (Map.Entry<String, List<Asiento>> fila : zona.getAsientosPorFila().entrySet()) {
@@ -187,7 +190,9 @@ public class EventoService {
                         estado = "NO_DISPONIBLE";
                     } else {
                         EstadoAsiento estadoAsiento = ocupados.getOrDefault(asiento.getId(), EstadoAsiento.DISPONIBLE);
-                        if (estadoAsiento == EstadoAsiento.DISPONIBLE && agotado) {
+                        if (reservados.contains(asiento.getId())) {
+                            estado = EstadoAsiento.APARTADO.name();
+                        } else if (estadoAsiento == EstadoAsiento.DISPONIBLE && agotado) {
                             estado = "NO_DISPONIBLE";
                         } else {
                             if (estadoAsiento == EstadoAsiento.DISPONIBLE) {

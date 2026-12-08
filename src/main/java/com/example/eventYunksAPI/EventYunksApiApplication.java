@@ -41,7 +41,7 @@ public class EventYunksApiApplication {
 	public FilterRegistrationBean<JwtFilter> jwtFilterRegistration(JwtFilter jwtFilter) {
 		FilterRegistrationBean<JwtFilter> registration = new FilterRegistrationBean<>();
 		registration.setFilter(jwtFilter);    // el filtro a registrar
-		registration.addUrlPatterns("/api/*"); // rutas donde se aplica
+		registration.setEnabled(false);
 		return registration;
 	}
 

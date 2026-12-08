@@ -81,6 +81,7 @@ public class GlobalExceptionHandler {
         error.put("error", "El parámetro '" + ex.getName() + "' tiene un formato inválido");
         return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
     }
+    //Maneja cuerpos de petición inválidos (400)
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Map<String, String>> handleCuerpoInvalido(HttpMessageNotReadableException ex) {
         Map<String, String> error = new HashMap<>();
@@ -88,6 +89,7 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
     }
 
+    //Maneja Métodos http no permitidos (405)
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<Map<String, String>> handleMetodoNoPermitido(HttpRequestMethodNotSupportedException ex) {
         Map<String, String> error = new HashMap<>();
@@ -95,6 +97,7 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(error, HttpStatus.METHOD_NOT_ALLOWED);
     }
 
+    //Maneja rutas no encontradas (404)
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<Map<String, String>> handleRutaNoEncontrada(NoResourceFoundException ex) {
         Map<String, String> error = new HashMap<>();
